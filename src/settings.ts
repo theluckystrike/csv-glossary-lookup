@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { PRO_UI, isPro } from './pro';
 import { MAX_BYTES, type Delimiter, type Mapping } from './glossary';
 import type CsvGlossaryLookupPlugin from './main';
@@ -28,7 +28,7 @@ export class CsvGlossaryLookupSettingTab extends PluginSettingTab {
    { name: 'Local glossary', desc: p.currentProfile() ? `${p.currentProfile()!.name}: ${p.currentProfile()!.fileName}. Imported snapshot; no file watcher.` : 'Import a UTF-8 CSV or TSV file, up to 4 MiB.', render: (s) => { s.addButton((b) => b.setButtonText('Import glossary').onClick(() => p.openImport())); } },
    { name: 'Separate profiles (Pro)', desc: 'Keep glossaries for different subjects. Without Pro, lookup uses the first profile.', render: (s) => { s.addButton((b) => b.setButtonText('Manage profiles').onClick(() => p.openProfiles())); } },
    { name: 'Search several glossaries (Pro)', desc: 'Search the stored profiles in profile order.', control: { type: 'toggle', key: 'combined', defaultValue: false, disabled: () => !isPro() } },
-   ...(p.pro ? sponsorsSettingItems(p.pro, PRO_UI) : []),
+   { name: 'Pro catalog value', visible: () => !p.pro || proNoticeKind(p.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'csv-glossary-lookup', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(p.pro ? sponsorsSettingItems(p.pro, PRO_UI) : []),
   ];
  }
  async setControlValue(key: string, value: unknown): Promise<void> {
