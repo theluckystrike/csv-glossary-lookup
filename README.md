@@ -118,3 +118,7 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 ## Support
 
 Use this repository's issues for bug reports. Include your Obsidian version, the error message, and a small CSV or TSV sample with private data removed. For an insertion problem, describe what changed between lookup and insertion. Do not include your GitHub token. CSV Glossary Lookup is available under the MIT license; see `LICENSE`.
+
+## Offline editor tools
+
+Browse 489 offline zero-cloud Open VSX extensions for Cursor, Windsurf, VSCodium, Trae, and VS Code at [vscode.zovo.one/open-vsx](https://vscode.zovo.one/open-vsx/). Direct `.vsix` sideload builds live on [GitHub Releases](https://github.com/theluckystrike/awesome-offline-vscode-cursor-tools/releases/tag/vsix-mirror-2026-12).
