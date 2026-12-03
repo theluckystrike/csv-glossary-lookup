@@ -84,7 +84,7 @@ describe('plugin lifecycle and stored snapshots', () => {
  });
 });
 describe('Pro boundaries', () => {
- it('uses the reference payment values', () => { expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', sponsorLogin: 'theluckystrike', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, scope: 'read:user' }); expect(PRO_UI.priceText).toBe('Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.'); });
+ it('uses the reference payment values', () => { expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', sponsorLogin: 'theluckystrike', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, scope: 'read:user' }); expect(PRO_UI.priceText).toBe('Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.'); });
  it('refuses a second profile when Pro is off', async () => {
   const p = plugin(); await importBank(p); await expect(p.importText('second.csv', csv, ',', { term: 0, meaning: 1 }, true)).rejects.toThrow('Pro');
   expect(p.settings.profiles).toHaveLength(1); expect(await p.selectProfile('missing')).toBe(false); expect(await p.removeProfile(p.settings.profiles[0]!.id)).toBe(false);
