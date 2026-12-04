@@ -8,11 +8,12 @@ export interface Profile { id: string; name: string; fileName: string; text: str
 export interface CsvGlossaryLookupSettings { ignoreCase: boolean; combined: boolean; activeId: string; profiles: Profile[] }
 export const DEFAULT_SETTINGS: CsvGlossaryLookupSettings = { ignoreCase: true, combined: false, activeId: '', profiles: [] };
 export function normalizeSettings(saved: Partial<CsvGlossaryLookupSettings> | null | undefined): CsvGlossaryLookupSettings {
+ const raw = typeof saved === 'object' && saved !== null ? saved : null;
  const profiles: Profile[] = [];
- if (Array.isArray(saved?.profiles)) for (const p of saved.profiles) {
-  if (p && typeof p.id === 'string' && !profiles.some((v) => v.id === p.id) && typeof p.name === 'string' && typeof p.fileName === 'string' && typeof p.text === 'string' && new TextEncoder().encode(p.text).byteLength <= MAX_BYTES && (p.delimiter === ',' || p.delimiter === '\t') && Number.isInteger(p.mapping?.term) && Number.isInteger(p.mapping?.meaning)) profiles.push({ ...p, hasHeader: p.hasHeader !== false });
+ if (Array.isArray(raw?.profiles)) for (const p of raw.profiles) {
+  if (p && typeof p.id === 'string' && p.id.length > 0 && !profiles.some((v) => v.id === p.id) && typeof p.name === 'string' && typeof p.fileName === 'string' && typeof p.text === 'string' && new TextEncoder().encode(p.text).byteLength <= MAX_BYTES && (p.delimiter === ',' || p.delimiter === '\t') && Number.isInteger(p.mapping?.term) && p.mapping.term >= 0 && Number.isInteger(p.mapping?.meaning) && p.mapping.meaning >= 0 && p.mapping.term !== p.mapping.meaning) profiles.push({ ...p, hasHeader: p.hasHeader !== false });
  }
- return { ignoreCase: typeof saved?.ignoreCase === 'boolean' ? saved.ignoreCase : true, combined: saved?.combined === true, activeId: profiles.some((p) => p.id === saved?.activeId) ? saved!.activeId! : (profiles[0]?.id ?? ''), profiles };
+ return { ignoreCase: typeof raw?.ignoreCase === 'boolean' ? raw.ignoreCase : true, combined: raw?.combined === true, activeId: profiles.some((p) => p.id === raw?.activeId) ? raw!.activeId! : (profiles[0]?.id ?? ''), profiles };
 }
 export class CsvGlossaryLookupSettingTab extends PluginSettingTab {
  constructor(app: ConstructorParameters<typeof PluginSettingTab>[0], public plugin: CsvGlossaryLookupPlugin) { super(app, plugin); }

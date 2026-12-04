@@ -39,7 +39,7 @@ export class ImportModal extends GlossaryModal {
   const headers = this.hasHeader ? this.rows[0]! : this.rows[0]!.map((_, i) => `Column ${i + 1}`);
   if (this.add) new Setting(el).setName('Profile name').addText((t) => t.setValue(this.name).onChange((v) => { this.name = v; }));
   for (const [key, name] of [['term', 'Term column'], ['meaning', 'Meaning column']] as const) {
-   new Setting(el).setName(name).addDropdown((d) => { headers.forEach((header, i) => { d.addOption(String(i), `${i + 1}: ${header || '(empty header)'}`); }); d.setValue(String(this.mapping[key])).onChange((v) => { this.mapping[key] = Number(v); }); });
+   new Setting(el).setName(name).addDropdown((d) => { headers.forEach((header, i) => { d.addOption(String(i), `${i + 1}: ${header || '(empty header)'}`); }); d.setValue(String(this.mapping[key])).onChange((v) => { const parsed = Number(v); if (Number.isInteger(parsed) && parsed >= 0) this.mapping[key] = parsed; }); });
   }
   const wrap = el.createDiv({ cls: 'csv-glossary-preview' }), table = wrap.createEl('table');
   const head = table.createEl('thead').createEl('tr'); for (const value of headers) head.createEl('th', { text: value });

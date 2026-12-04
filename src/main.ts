@@ -18,20 +18,36 @@ export default class CsvGlossaryLookupPlugin extends Plugin {
  private stopped = false;
  readonly modals = new Set<Modal>();
  async onload(): Promise<void> {
+  this.stopped = false;
   // First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
   setupHello(this, WHATS_NEW);
   await this.loadSettings();
+  if (this.stopped) return;
   const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
   pro.init(); this.pro = pro; bindPro(pro);
   this.settingTab = new CsvGlossaryLookupSettingTab(this.app, this); this.addSettingTab(this.settingTab);
-  this.register(pro.onChange(() => this.settingTab?.update()));
+  this.register(pro.onChange(() => { if (!this.stopped) this.settingTab?.update(); }));
   this.addCommand({ id: 'import-glossary', name: 'Import a local glossary', callback: () => this.openImport() });
   this.addCommand({ id: 'reload-glossary', name: 'Reload the glossary', callback: () => { void this.reloadGlossary(); } });
   this.addCommand({ id: 'lookup-selection', name: 'Look up selected text', editorCallback: (editor, ctx) => { this.openLookup(editor, ctx.file); } });
   this.addCommand({ id: 'profiles', name: 'Manage glossary profiles', callback: () => this.openProfiles() });
-  this.app.workspace.onLayoutReady(() => { void this.loadIndexes(); void pro.refresh(); this.registerInterval(window.setInterval(() => { void pro.refresh(); }, 6 * 60 * 60 * 1000)); });
+  this.app.workspace.onLayoutReady(() => {
+   if (this.stopped) return;
+   void this.loadIndexes();
+   void pro.refresh();
+   this.registerInterval(window.setInterval(() => { if (!this.stopped) void pro.refresh(); }, 6 * 60 * 60 * 1000));
+  });
  }
- onunload(): void { this.stopped = true; this.revision++; for (const modal of this.modals) modal.close(); this.indexes.clear(); resetPro(); }
+ onunload(): void {
+  this.stopped = true;
+  this.revision++;
+  for (const modal of [...this.modals]) modal.close();
+  this.modals.clear();
+  this.indexes.clear();
+  this.pro = null;
+  this.settingTab = null;
+  resetPro();
+ }
  async loadSettings(): Promise<void> {
   this.settings = normalizeSettings(await this.loadData() as Partial<CsvGlossaryLookupSettings> | null);
  }
@@ -76,6 +92,7 @@ export default class CsvGlossaryLookupPlugin extends Plugin {
   this.openImport(); new Notice('Select the updated source file to reload its snapshot.'); await Promise.resolve();
  }
  lookupTerm(term: string): Result[] {
+  if (typeof term !== 'string' || !term.trim()) return [];
   const profiles = isPro() && this.settings.combined ? this.settings.profiles : [this.currentProfile()].filter((p): p is Profile => !!p);
   return profiles.flatMap((p) => { const g = this.indexes.get(p.id); return g ? lookup(g, term, this.settings.ignoreCase).map((sense) => ({ ...sense, profile: p.name })) : []; });
  }
